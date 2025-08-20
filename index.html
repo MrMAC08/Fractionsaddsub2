@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Practice Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Nunito:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .game-title {
+            font-family: 'Fredoka One', cursive;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .math-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(45deg, #45b7d1, #96ceb4);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            background-size: 200% 100%;
+            animation: progressShine 2s linear infinite;
+        }
+        
+        @keyframes progressShine {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        .correct-answer {
+            animation: bounceIn 0.6s ease;
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+        }
+        
+        .wrong-answer {
+            animation: shake 0.6s ease;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+        }
+        
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+        
+        .number-input {
+            background: rgba(255, 255, 255, 0.9);
+            border: 3px solid transparent;
+            background-clip: padding-box;
+            transition: all 0.3s ease;
+        }
+        
+        .number-input:focus {
+            border-color: #4ecdc4;
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.3);
+            transform: scale(1.02);
+        }
+        
+        .celebration {
+            animation: celebrate 1s ease infinite;
+        }
+        
+        @keyframes celebrate {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-5deg) scale(1.1); }
+            75% { transform: rotate(5deg) scale(1.1); }
+        }
+        
+        .star {
+            color: #ffd700;
+            animation: twinkle 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body class="p-4">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="game-title text-6xl font-bold mb-4">Math Adventure!</h1>
+            <p class="text-white text-xl font-semibold">Practice fractions with fun!</p>
+        </div>
+
+        <!-- Student Name Input -->
+        <div id="nameScreen" class="math-card rounded-3xl p-8 mb-8 text-center">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Welcome, Math Explorer! 🚀</h2>
+            <p class="text-lg text-gray-600 mb-6">Enter your name to start your math adventure:</p>
+            <input type="text" id="studentName" placeholder="Your name here..." 
+                   class="number-input text-2xl p-4 rounded-2xl w-80 text-center font-semibold text-gray-800 mb-6">
+            <br>
+            <button onclick="startGame()" class="btn-primary text-white text-xl font-bold py-4 px-8 rounded-2xl">
+                Start Adventure! 🎯
+            </button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="hidden">
+            <!-- Progress and Stats -->
+            <div class="math-card rounded-3xl p-6 mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-gray-800" id="studentDisplay"></div>
+                        <div class="text-sm text-gray-600">Math Explorer</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-blue-600" id="scoreDisplay">0</div>
+                        <div class="text-sm text-gray-600">Score</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-green-600" id="streakDisplay">0</div>
+                        <div class="text-sm text-gray-600">Streak 🔥</div>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="w-full bg-gray-200 rounded-full h-4 mb-2">
+                    <div class="progress-bar h-4 rounded-full transition-all duration-500" id="progressBar" style="width: 0%"></div>
+                </div>
+                <div class="text-center text-sm text-gray-600">
+                    <span id="problemCount">0</span> / 5 problems completed
+                </div>
+            </div>
+
+            <!-- Level Selection -->
+            <div id="levelSelection" class="math-card rounded-3xl p-8 text-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Choose Your Challenge Level! 🎮</h2>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <button onclick="selectLevel(1)" class="btn-secondary text-white text-lg font-bold py-6 px-4 rounded-2xl">
+                        <div class="text-2xl mb-2">🟢</div>
+                        Level 1<br>
+                        <span class="text-sm">Same denominators<br>(easiest!)</span>
+                    </button>
+                    <button onclick="selectLevel(2)" class="btn-secondary text-white text-lg font-bold py-6 px-4 rounded-2xl">
+                        <div class="text-2xl mb-2">🌟</div>
+                        Level 2<br>
+                        <span class="text-sm">Simple fractions<br>(1-10)</span>
+                    </button>
+                    <button onclick="selectLevel(3)" class="btn-secondary text-white text-lg font-bold py-6 px-4 rounded-2xl">
+                        <div class="text-2xl mb-2">⭐</div>
+                        Level 3<br>
+                        <span class="text-sm">Medium fractions<br>(1-20)</span>
+                    </button>
+                    <button onclick="selectLevel(4)" class="btn-secondary text-white text-lg font-bold py-6 px-4 rounded-2xl">
+                        <div class="text-2xl mb-2">🔥</div>
+                        Level 4<br>
+                        <span class="text-sm">Hard fractions<br>(1-50)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Difficulty Selection -->
+            <div id="difficultySelection" class="math-card rounded-3xl p-8 text-center mb-6 hidden">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Choose Your Fraction Challenge! 🧮</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <button onclick="selectDifficulty('addition')" class="btn-primary text-white text-xl font-bold py-6 px-6 rounded-2xl">
+                        <div class="text-3xl mb-2">➕</div>
+                        Fraction Addition<br>
+                        <span class="text-sm">Add fractions together</span>
+                    </button>
+                    <button onclick="selectDifficulty('subtraction')" class="btn-primary text-white text-xl font-bold py-6 px-6 rounded-2xl">
+                        <div class="text-3xl mb-2">➖</div>
+                        Fraction Subtraction<br>
+                        <span class="text-sm">Subtract fractions</span>
+                    </button>
+                    <button onclick="selectDifficulty('mixed')" class="btn-primary text-white text-xl font-bold py-6 px-6 rounded-2xl">
+                        <div class="text-3xl mb-2">🔀</div>
+                        Mixed Fractions<br>
+                        <span class="text-sm">All fraction types</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Math Problem -->
+            <div id="mathProblem" class="math-card rounded-3xl p-8 text-center mb-6 hidden">
+                <div class="mb-8">
+                    <div class="text-2xl font-bold text-gray-600 mb-4">Solve this fraction problem:</div>
+                    <div id="problemDisplay" class="text-5xl font-bold text-gray-800 mb-6"></div>
+                    <div id="visualDisplay" class="flex justify-center items-center gap-8 mb-6"></div>
+                </div>
+                <input type="text" id="answerInput" placeholder="e.g. 3/4 or 2 1/3" 
+                       class="number-input text-3xl p-6 rounded-2xl w-80 text-center font-bold text-gray-800 mb-6">
+                <br>
+                <button onclick="checkAnswer()" class="btn-primary text-white text-2xl font-bold py-4 px-8 rounded-2xl">
+                    Check Answer! ✨
+                </button>
+            </div>
+
+            <!-- Feedback -->
+            <div id="feedback" class="math-card rounded-3xl p-6 text-center mb-6 hidden">
+                <div id="feedbackContent"></div>
+                <button onclick="nextProblem()" class="btn-secondary text-white text-xl font-bold py-3 px-6 rounded-2xl mt-4">
+                    Next Problem! 🚀
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="math-card rounded-3xl p-8 text-center hidden">
+            <h2 class="text-4xl font-bold text-gray-800 mb-6">Amazing Work! 🎉</h2>
+            <div id="resultsContent" class="text-xl text-gray-700 mb-8"></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button onclick="playAgain()" class="btn-primary text-white text-xl font-bold py-4 px-6 rounded-2xl">
+                    Play Again! 🔄
+                </button>
+                <button onclick="changeLevel()" class="btn-secondary text-white text-xl font-bold py-4 px-6 rounded-2xl">
+                    Change Level 🎮
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Google Sheets Configuration
+        const GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwXJoPzcRySsIZZM1F5PPEwr40Yj-21zJPNXNArvSUZvFkzI6Rb_Lm7eTf7qObwRdh0aw/exec';
+        
+        // Game State
+        let gameState = {
+            studentName: '',
+            currentLevel: 1,
+            difficulty: 'mixed',
+            score: 0,
+            streak: 0,
+            problemsSolved: 0,
+            correctAnswers: 0,
+            currentProblem: null,
+            startTime: null,
+            sessionData: []
+        };
+
+        // Level configurations
+        const levels = {
+            1: { min: 1, max: 8, name: "Same Denominators", sameDenominator: true },
+            2: { min: 1, max: 10, name: "Simple", sameDenominator: false },
+            3: { min: 1, max: 20, name: "Medium", sameDenominator: false },
+            4: { min: 1, max: 50, name: "Advanced", sameDenominator: false }
+        };
+
+        // Start the game
+        function startGame() {
+            const nameInput = document.getElementById('studentName');
+            if (!nameInput.value.trim()) {
+                alert('Please enter your name first! 😊');
+                return;
+            }
+            
+            gameState.studentName = nameInput.value.trim();
+            gameState.startTime = new Date();
+            
+            document.getElementById('nameScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            document.getElementById('studentDisplay').textContent = gameState.studentName;
+            
+            resetGame();
+        }
+
+        // Select level
+        function selectLevel(level) {
+            gameState.currentLevel = level;
+            document.getElementById('levelSelection').classList.add('hidden');
+            document.getElementById('difficultySelection').classList.remove('hidden');
+        }
+
+        // Select difficulty
+        function selectDifficulty(difficulty) {
+            gameState.difficulty = difficulty;
+            document.getElementById('difficultySelection').classList.add('hidden');
+            document.getElementById('mathProblem').classList.remove('hidden');
+            generateProblem();
+        }
+
+        // Helper function to find GCD
+        function gcd(a, b) {
+            return b === 0 ? a : gcd(b, a % b);
+        }
+
+        // Helper function to simplify fractions
+        function simplifyFraction(numerator, denominator) {
+            if (numerator === 0) return { num: 0, den: 1 };
+            const divisor = gcd(Math.abs(numerator), Math.abs(denominator));
+            return { num: numerator / divisor, den: denominator / divisor };
+        }
+
+        // Helper function to convert improper fraction to mixed number
+        function toMixedNumber(numerator, denominator) {
+            if (Math.abs(numerator) < denominator) {
+                return `${numerator}/${denominator}`;
+            }
+            
+            const wholeNumber = Math.floor(Math.abs(numerator) / denominator);
+            const remainder = Math.abs(numerator) % denominator;
+            const sign = numerator < 0 ? '-' : '';
+            
+            if (remainder === 0) {
+                return `${sign}${wholeNumber}`;
+            }
+            
+            return `${sign}${wholeNumber} ${remainder}/${denominator}`;
+        }
+
+        // Create visual fraction representation
+        function createFractionVisual(numerator, denominator, color = '#4ecdc4') {
+            const size = 120;
+            const segments = denominator;
+            const filled = numerator;
+            
+            let svg = `<div class="text-center">
+                <svg width="${size}" height="${size}" class="mb-2">
+                    <circle cx="${size/2}" cy="${size/2}" r="${size/2 - 5}" 
+                            fill="white" stroke="#ddd" stroke-width="2"/>`;
+            
+            // Draw pie segments
+            for (let i = 0; i < segments; i++) {
+                const angle = (2 * Math.PI * i) / segments;
+                const nextAngle = (2 * Math.PI * (i + 1)) / segments;
+                
+                const x1 = size/2 + (size/2 - 10) * Math.cos(angle - Math.PI/2);
+                const y1 = size/2 + (size/2 - 10) * Math.sin(angle - Math.PI/2);
+                const x2 = size/2 + (size/2 - 10) * Math.cos(nextAngle - Math.PI/2);
+                const y2 = size/2 + (size/2 - 10) * Math.sin(nextAngle - Math.PI/2);
+                
+                const largeArc = (nextAngle - angle) > Math.PI ? 1 : 0;
+                
+                svg += `<path d="M ${size/2} ${size/2} L ${x1} ${y1} A ${size/2-10} ${size/2-10} 0 ${largeArc} 1 ${x2} ${y2} Z" 
+                              fill="${i < filled ? color : '#f0f0f0'}" 
+                              stroke="white" stroke-width="2"/>`;
+            }
+            
+            svg += `</svg>
+                <div class="text-lg font-bold text-gray-700">${numerator}/${denominator}</div>
+            </div>`;
+            
+            return svg;
+        }
+
+        // Generate a new math problem
+        function generateProblem() {
+            const level = levels[gameState.currentLevel];
+            let problemText, answer, answerText;
+            let num1, den1, num2, den2;
+            
+            // Generate fraction problems based on difficulty
+            if (gameState.difficulty === 'addition' || (gameState.difficulty === 'mixed' && Math.random() < 0.5)) {
+                // Addition problems
+                if (level.sameDenominator) {
+                    den1 = den2 = Math.floor(Math.random() * 6) + 3;
+                    num1 = Math.floor(Math.random() * 3) + 1;
+                    num2 = Math.floor(Math.random() * 3) + 1;
+                    
+                    let answerNum = num1 + num2;
+                    let answerDen = den1;
+                    answerText = `${answerNum}/${answerDen}`;
+                } else {
+                    num1 = Math.floor(Math.random() * 4) + 1;
+                    den1 = Math.floor(Math.random() * 6) + 2;
+                    num2 = Math.floor(Math.random() * 3) + 1;
+                    den2 = Math.floor(Math.random() * 6) + 2;
+                    
+                    let commonDen = den1 * den2;
+                    let answerNum = (num1 * den2) + (num2 * den1);
+                    answerText = `${answerNum}/${commonDen}`;
+                }
+                
+                problemText = `${num1}/${den1} + ${num2}/${den2} = ?`;
+                answer = answerText;
+                
+            } else if (gameState.difficulty === 'subtraction' || (gameState.difficulty === 'mixed' && Math.random() < 0.5)) {
+                // Subtraction problems
+                if (level.sameDenominator) {
+                    den1 = den2 = Math.floor(Math.random() * 6) + 3;
+                    num1 = Math.floor(Math.random() * 3) + 3;
+                    num2 = Math.floor(Math.random() * num1) + 1;
+                    
+                    let answerNum = num1 - num2;
+                    let answerDen = den1;
+                    answerText = `${answerNum}/${answerDen}`;
+                } else {
+                    num1 = Math.floor(Math.random() * 5) + 3;
+                    den1 = Math.floor(Math.random() * 4) + 2;
+                    num2 = Math.floor(Math.random() * 2) + 1;
+                    den2 = Math.floor(Math.random() * 4) + 2;
+                    
+                    let commonDen = den1 * den2;
+                    let answerNum = (num1 * den2) - (num2 * den1);
+                    
+                    if (answerNum <= 0) {
+                        num1 = num2 + Math.floor(Math.random() * 3) + 2;
+                        answerNum = (num1 * den2) - (num2 * den1);
+                    }
+                    
+                    answerText = `${answerNum}/${commonDen}`;
+                }
+                
+                problemText = `${num1}/${den1} − ${num2}/${den2} = ?`;
+                answer = answerText;
+                
+            } else {
+                // Mixed number conversion problems
+                let wholeNum = Math.floor(Math.random() * 4) + 1;
+                let fracNum = Math.floor(Math.random() * 5) + 1;
+                let fracDen = Math.floor(Math.random() * 6) + 2;
+                
+                let improperNum = (wholeNum * fracDen) + fracNum;
+                answerText = `${improperNum}/${fracDen}`;
+                
+                problemText = `Convert to improper fraction: ${wholeNum} ${fracNum}/${fracDen} = ?`;
+                answer = answerText;
+                
+                num1 = wholeNum;
+                den1 = 1;
+                num2 = fracNum;
+                den2 = fracDen;
+            }
+            
+            let cleanProblemForData;
+            if (problemText.includes('Convert to improper fraction:')) {
+                cleanProblemForData = `${num1} ${num2}/${den2}`;
+            } else {
+                cleanProblemForData = `${num1}/${den1} ${problemText.includes('+') ? '+' : '−'} ${num2}/${den2}`;
+            }
+            
+            gameState.currentProblem = {
+                problemText, 
+                cleanProblem: cleanProblemForData,
+                answer,
+                timestamp: new Date(),
+                visualData: { num1, den1, num2, den2, operation: problemText.includes('+') ? '+' : problemText.includes('−') ? '−' : 'convert' },
+                isConversionStep: false
+            };
+            
+            document.getElementById('problemDisplay').innerHTML = problemText;
+            
+            // Create visual display
+            const visualDisplay = document.getElementById('visualDisplay');
+            if (problemText.includes('+') || problemText.includes('−')) {
+                const visual1 = createFractionVisual(num1, den1, '#ff6b6b');
+                const visual2 = createFractionVisual(num2, den2, '#45b7d1');
+                const operation = problemText.includes('+') ? '<div class="text-4xl font-bold text-gray-600">+</div>' : '<div class="text-4xl font-bold text-gray-600">−</div>';
+                
+                visualDisplay.innerHTML = `
+                    ${visual1}
+                    ${operation}
+                    ${visual2}
+                    <div class="text-4xl font-bold text-gray-600">=</div>
+                    <div class="text-center">
+                        <div class="w-32 h-32 border-4 border-dashed border-gray-400 rounded-full flex items-center justify-center mb-2">
+                            <span class="text-2xl text-gray-500">?</span>
+                        </div>
+                        <div class="text-lg font-bold text-gray-500">Your Answer</div>
+                    </div>
+                `;
+            } else {
+                visualDisplay.innerHTML = `
+                    <div class="text-center">
+                        <div class="text-4xl font-bold text-gray-700 mb-4">${num1} ${num2}/${den2}</div>
+                        <div class="text-lg text-gray-600">Mixed Number</div>
+                    </div>
+                    <div class="text-4xl font-bold text-gray-600">=</div>
+                    <div class="text-center">
+                        <div class="w-32 h-32 border-4 border-dashed border-gray-400 rounded-full flex items-center justify-center mb-2">
+                            <span class="text-2xl text-gray-500">?</span>
+                        </div>
+                        <div class="text-lg font-bold text-gray-500">Improper Fraction</div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('answerInput').value = '';
+            document.getElementById('answerInput').focus();
+        }
+
+        // Check if a regular fraction needs simplification
+        function needsFractionSimplification(fraction) {
+            if (!fraction.includes('/') || fraction.includes(' ')) return false;
+            const parts = fraction.split('/');
+            const num = parseInt(parts[0]);
+            const den = parseInt(parts[1]);
+            return gcd(num, den) > 1;
+        }
+
+        // Show simplification step for regular fractions
+        function showFractionSimplificationStep(fraction) {
+            const parts = fraction.split('/');
+            const num = parseInt(parts[0]);
+            const den = parseInt(parts[1]);
+            const simplified = simplifyFraction(num, den);
+            const simplifiedFraction = `${simplified.num}/${simplified.den}`;
+            
+            gameState.currentProblem.isConversionStep = true;
+            gameState.currentProblem.answer = simplifiedFraction;
+            gameState.currentProblem.problemText = `Simplify ${fraction}:`;
+            gameState.currentProblem.cleanProblem = `${fraction} → simplified`;
+            
+            document.getElementById('problemDisplay').innerHTML = `Great! Now simplify <span class="text-green-600">${fraction}</span>:`;
+            document.getElementById('visualDisplay').innerHTML = `
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-green-600 mb-4">${fraction}</div>
+                    <div class="text-lg text-gray-600">Original Fraction</div>
+                </div>
+                <div class="text-4xl font-bold text-gray-600">=</div>
+                <div class="text-center">
+                    <div class="w-32 h-32 border-4 border-dashed border-gray-400 rounded-full flex items-center justify-center mb-2">
+                        <span class="text-2xl text-gray-500">?</span>
+                    </div>
+                    <div class="text-lg font-bold text-gray-500">Simplified</div>
+                </div>
+            `;
+            
+            document.getElementById('answerInput').value = '';
+            document.getElementById('answerInput').focus();
+            document.getElementById('answerInput').placeholder = 'e.g. 1/2';
+        }
+
+        // Check the answer
+        function checkAnswer() {
+            const userAnswer = document.getElementById('answerInput').value.trim();
+            const correctAnswer = gameState.currentProblem.answer;
+            
+            if (!userAnswer) {
+                alert('Please enter an answer! 😊');
+                return;
+            }
+            
+            let isCorrect = userAnswer === correctAnswer;
+            
+            if (!isCorrect) {
+                isCorrect = areEquivalentFractions(userAnswer, correctAnswer);
+            }
+            
+            if (!gameState.currentProblem.isConversionStep) {
+                gameState.sessionData.push({
+                    problem: gameState.currentProblem.cleanProblem || gameState.currentProblem.problemText,
+                    correctAnswer: correctAnswer,
+                    userAnswer: userAnswer,
+                    isCorrect: isCorrect,
+                    timestamp: new Date(),
+                    timeSpent: new Date() - gameState.currentProblem.timestamp
+                });
+            }
+            
+            if (isCorrect) {
+                gameState.correctAnswers++;
+                gameState.score += 10 + gameState.streak;
+                gameState.streak++;
+                
+                if (!gameState.currentProblem.isConversionStep && isImproperFraction(userAnswer)) {
+                    showConversionStep(userAnswer);
+                } 
+                else if (!gameState.currentProblem.isConversionStep && needsFractionSimplification(userAnswer)) {
+                    showFractionSimplificationStep(userAnswer);
+                }
+                else if (!gameState.currentProblem.isConversionStep && needsSimplification(userAnswer)) {
+                    showSimplificationStep(userAnswer);
+                }
+                else if (gameState.currentProblem.isConversionStep && 
+                         gameState.currentProblem.cleanProblem.includes('→ mixed number') && 
+                         needsSimplification(userAnswer)) {
+                    showSimplificationStep(userAnswer);
+                }
+                else {
+                    gameState.problemsSolved++;
+                    showFeedback(true, correctAnswer);
+                    
+                    if (gameState.problemsSolved >= 5) {
+                        setTimeout(() => {
+                            endSession();
+                        }, 2000);
+                    }
+                }
+            } else {
+                gameState.streak = 0;
+                showFeedback(false, correctAnswer, userAnswer);
+            }
+            
+            updateDisplay();
+        }
+
+        // Check if two fractions are equivalent
+        function areEquivalentFractions(frac1, frac2) {
+            if (!frac1.includes('/') || !frac2.includes('/')) return false;
+            
+            const parts1 = frac1.split('/');
+            const parts2 = frac2.split('/');
+            
+            const num1 = parseInt(parts1[0]);
+            const den1 = parseInt(parts1[1]);
+            const num2 = parseInt(parts2[0]);
+            const den2 = parseInt(parts2[1]);
+            
+            return num1 * den2 === num2 * den1;
+        }
+
+        // Check if a fraction is improper
+        function isImproperFraction(fraction) {
+            if (!fraction.includes('/')) return false;
+            const parts = fraction.split('/');
+            const numerator = parseInt(parts[0]);
+            const denominator = parseInt(parts[1]);
+            return numerator >= denominator;
+        }
+
+        // Check if a mixed number needs simplification
+        function needsSimplification(mixedNumber) {
+            if (!mixedNumber.includes(' ')) return false;
+            const parts = mixedNumber.split(' ');
+            if (parts.length !== 2 || !parts[1].includes('/')) return false;
+            
+            const fracParts = parts[1].split('/');
+            const num = parseInt(fracParts[0]);
+            const den = parseInt(fracParts[1]);
+            
+            return gcd(num, den) > 1;
+        }
+
+        // Simplify a mixed number
+        function simplifyMixedNumber(mixedNumber) {
+            if (!mixedNumber.includes(' ')) return mixedNumber;
+            const parts = mixedNumber.split(' ');
+            if (parts.length !== 2 || !parts[1].includes('/')) return mixedNumber;
+            
+            const whole = parts[0];
+            const fracParts = parts[1].split('/');
+            const num = parseInt(fracParts[0]);
+            const den = parseInt(fracParts[1]);
+            
+            const simplified = simplifyFraction(num, den);
+            return `${whole} ${simplified.num}/${simplified.den}`;
+        }
+
+        // Show conversion step for improper fractions
+        function showConversionStep(improperFraction) {
+            const parts = improperFraction.split('/');
+            const numerator = parseInt(parts[0]);
+            const denominator = parseInt(parts[1]);
+            
+            const mixedNumber = toMixedNumber(numerator, denominator);
+            
+            gameState.currentProblem.isConversionStep = true;
+            gameState.currentProblem.answer = mixedNumber;
+            gameState.currentProblem.problemText = `Convert ${improperFraction} to a mixed number:`;
+            gameState.currentProblem.cleanProblem = `${improperFraction} → mixed number`;
+            
+            document.getElementById('problemDisplay').innerHTML = `Perfect! Now convert <span class="text-green-600">${improperFraction}</span> to a mixed number:`;
+            document.getElementById('visualDisplay').innerHTML = `
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-green-600 mb-4">${improperFraction}</div>
+                    <div class="text-lg text-gray-600">Improper Fraction</div>
+                </div>
+                <div class="text-4xl font-bold text-gray-600">=</div>
+                <div class="text-center">
+                    <div class="w-32 h-32 border-4 border-dashed border-gray-400 rounded-full flex items-center justify-center mb-2">
+                        <span class="text-2xl text-gray-500">?</span>
+                    </div>
+                    <div class="text-lg font-bold text-gray-500">Mixed Number</div>
+                </div>
+            `;
+            
+            document.getElementById('answerInput').value = '';
+            document.getElementById('answerInput').focus();
+            document.getElementById('answerInput').placeholder = 'e.g. 2 1/3';
+        }
+
+        // Show simplification step for mixed numbers
+        function showSimplificationStep(mixedNumber) {
+            const simplifiedMixed = simplifyMixedNumber(mixedNumber);
+            
+            gameState.currentProblem.isConversionStep = true;
+            gameState.currentProblem.answer = simplifiedMixed;
+            gameState.currentProblem.problemText = `Simplify ${mixedNumber}:`;
+            gameState.currentProblem.cleanProblem = `${mixedNumber} → simplified`;
+            
+            document.getElementById('problemDisplay').innerHTML = `Great! Now simplify <span class="text-green-600">${mixedNumber}</span>:`;
+            document.getElementById('visualDisplay').innerHTML = `
+                <div class="text-center">
+                    <div class="text-4xl font-bold text-green-600 mb-4">${mixedNumber}</div>
+                    <div class="text-lg text-gray-600">Mixed Number</div>
+                </div>
+                <div class="text-4xl font-bold text-gray-600">=</div>
+                <div class="text-center">
+                    <div class="w-32 h-32 border-4 border-dashed border-gray-400 rounded-full flex items-center justify-center mb-2">
+                        <span class="text-2xl text-gray-500">?</span>
+                    </div>
+                    <div class="text-lg font-bold text-gray-500">Simplified</div>
+                </div>
+            `;
+            
+            document.getElementById('answerInput').value = '';
+            document.getElementById('answerInput').focus();
+            document.getElementById('answerInput').placeholder = 'e.g. 1 1/2';
+        }
+
+        // Show feedback
+        function showFeedback(isCorrect, correctAnswer, userAnswer = null) {
+            const feedback = document.getElementById('feedbackContent');
+            
+            if (isCorrect) {
+                const encouragements = [
+                    "Fantastic! 🌟", "Excellent work! ⭐", "Perfect! 🎯", 
+                    "Outstanding! 🚀", "Brilliant! ✨", "Amazing! 🎉"
+                ];
+                const message = encouragements[Math.floor(Math.random() * encouragements.length)];
+                feedback.innerHTML = `
+                    <div class="correct-answer text-white text-3xl font-bold p-6 rounded-2xl mb-4">
+                        ${message}
+                    </div>
+                    <div class="text-lg text-gray-700">
+                        You got it right! Keep up the great work! 
+                        ${gameState.streak > 1 ? `🔥 ${gameState.streak} in a row!` : ''}
+                    </div>
+                `;
+            } else {
+                feedback.innerHTML = `
+                    <div class="wrong-answer text-white text-2xl font-bold p-6 rounded-2xl mb-4">
+                        Not quite right 😊
+                    </div>
+                    <div class="text-lg text-gray-700 mb-4">
+                        You answered ${userAnswer}, but the correct answer is ${correctAnswer}.<br>
+                        Don't worry, keep practicing! 💪
+                    </div>
+                    <div class="flex gap-4 justify-center">
+                        <button onclick="tryAgain()" class="btn-primary text-white text-lg font-bold py-3 px-6 rounded-2xl">
+                            Try Again! 🔄
+                        </button>
+                        <button onclick="nextProblem()" class="btn-secondary text-white text-lg font-bold py-3 px-6 rounded-2xl">
+                            Next Problem 🚀
+                        </button>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('mathProblem').classList.add('hidden');
+            document.getElementById('feedback').classList.remove('hidden');
+        }
+
+        // Try again function
+        function tryAgain() {
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('mathProblem').classList.remove('hidden');
+            document.getElementById('answerInput').value = '';
+            document.getElementById('answerInput').focus();
+        }
+
+        // Next problem
+        function nextProblem() {
+            document.getElementById('feedback').classList.add('hidden');
+            
+            if (!gameState.currentProblem.isConversionStep) {
+                gameState.problemsSolved++;
+            }
+            
+            if (gameState.problemsSolved >= 5) {
+                endSession();
+                return;
+            }
+            
+            document.getElementById('mathProblem').classList.remove('hidden');
+            generateProblem();
+            updateDisplay();
+        }
+
+        // Update display
+        function updateDisplay() {
+            document.getElementById('scoreDisplay').textContent = gameState.score;
+            document.getElementById('streakDisplay').textContent = gameState.streak;
+            document.getElementById('problemCount').textContent = gameState.problemsSolved;
+            
+            const progress = (gameState.problemsSolved / 5) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        // Send data to Google Sheets (using version 15 method that worked)
+        function sendToGoogleSheets(data) {
+            const params = new URLSearchParams();
+            params.append('studentName', data.studentName);
+            params.append('date', data.date);
+            params.append('problem', data.problem);
+            params.append('correctAnswer', data.correctAnswer);
+            params.append('studentAnswer', data.studentAnswer);
+            
+            fetch(GOOGLE_SHEETS_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: params.toString(),
+                mode: 'no-cors'
+            }).catch(error => {
+                console.log('Error sending to sheets:', error);
+            });
+        }
+
+        // End session and send data
+        function endSession() {
+            const endTime = new Date();
+            const sessionDuration = Math.round((endTime - gameState.startTime) / 1000);
+            
+            const mainProblems = gameState.sessionData.filter(item => !item.problem.includes('→'));
+            const correctMainProblems = mainProblems.filter(item => item.isCorrect).length;
+            const accuracy = mainProblems.length > 0 ? Math.round((correctMainProblems / mainProblems.length) * 100) : 0;
+            
+            // Send header row first (only once per session)
+            const headerData = {
+                studentName: 'Student Name',
+                date: 'Date',
+                problem: 'Problem',
+                correctAnswer: 'Correct Answer',
+                studentAnswer: 'Student Answer'
+            };
+            sendToGoogleSheets(headerData);
+            
+            // Send each problem attempt as a separate row
+            gameState.sessionData.forEach((attempt, i) => {
+                const rowData = {
+                    studentName: gameState.studentName,
+                    date: endTime.toLocaleDateString(),
+                    problem: attempt.problem,
+                    correctAnswer: attempt.correctAnswer,
+                    studentAnswer: attempt.userAnswer
+                };
+                
+                // Send each attempt immediately
+                sendToGoogleSheets(rowData);
+            });
+            
+            const sessionSummary = {
+                score: gameState.score,
+                problems: gameState.problemsSolved,
+                correct: correctMainProblems,
+                accuracy: accuracy,
+                level: gameState.currentLevel,
+                difficulty: gameState.difficulty
+            };
+            showResults(sessionSummary, sessionDuration);
+        }
+
+        // Show results with detailed table
+        function showResults(sessionData, duration) {
+            const results = document.getElementById('resultsContent');
+            const minutes = Math.floor(duration / 60);
+            const seconds = duration % 60;
+            
+            let performanceMessage = '';
+            if (sessionData.accuracy >= 90) {
+                performanceMessage = "Outstanding performance! 🏆";
+            } else if (sessionData.accuracy >= 70) {
+                performanceMessage = "Great job! 🌟";
+            } else if (sessionData.accuracy >= 50) {
+                performanceMessage = "Good effort! Keep practicing! 💪";
+            } else {
+                performanceMessage = "Nice try! Practice makes perfect! 🎯";
+            }
+            
+            let tableRows = '';
+            gameState.sessionData.forEach((attempt, index) => {
+                const timeSpent = Math.round(attempt.timeSpent / 1000);
+                const statusIcon = attempt.isCorrect ? '✅' : '❌';
+                const statusColor = attempt.isCorrect ? 'text-green-600' : 'text-red-600';
+                
+                tableRows += `
+                    <tr class="border-b border-gray-200">
+                        <td class="py-2 px-3 text-center">${index + 1}</td>
+                        <td class="py-2 px-3 font-mono text-sm">${attempt.problem}</td>
+                        <td class="py-2 px-3 font-mono text-sm text-center">${attempt.correctAnswer}</td>
+                        <td class="py-2 px-3 font-mono text-sm text-center">${attempt.userAnswer}</td>
+                        <td class="py-2 px-3 text-center ${statusColor}">${statusIcon}</td>
+                        <td class="py-2 px-3 text-center text-sm">${timeSpent}s</td>
+                    </tr>
+                `;
+            });
+            
+            results.innerHTML = `
+                <div class="celebration text-4xl mb-6">${performanceMessage}</div>
+                
+                <div class="grid grid-cols-2 gap-4 text-left max-w-md mx-auto mb-8">
+                    <div class="bg-blue-100 p-4 rounded-xl">
+                        <div class="font-bold text-blue-800">Final Score</div>
+                        <div class="text-2xl font-bold text-blue-600">${sessionData.score}</div>
+                    </div>
+                    <div class="bg-green-100 p-4 rounded-xl">
+                        <div class="font-bold text-green-800">Accuracy</div>
+                        <div class="text-2xl font-bold text-green-600">${sessionData.accuracy}%</div>
+                    </div>
+                    <div class="bg-purple-100 p-4 rounded-xl">
+                        <div class="font-bold text-purple-800">Correct</div>
+                        <div class="text-2xl font-bold text-purple-600">${sessionData.correct}/5</div>
+                    </div>
+                    <div class="bg-orange-100 p-4 rounded-xl">
+                        <div class="font-bold text-orange-800">Time</div>
+                        <div class="text-2xl font-bold text-orange-600">${minutes}:${seconds.toString().padStart(2, '0')}</div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-lg">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center">📊 Detailed Results for ${gameState.studentName}</h3>
+                    <div class="text-sm text-gray-600 mb-4 text-center">
+                        Level ${gameState.currentLevel} • ${gameState.difficulty} • ${new Date().toLocaleDateString()}
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="py-3 px-3 font-bold text-gray-700 text-center">#</th>
+                                    <th class="py-3 px-3 font-bold text-gray-700">Problem</th>
+                                    <th class="py-3 px-3 font-bold text-gray-700 text-center">Correct Answer</th>
+                                    <th class="py-3 px-3 font-bold text-gray-700 text-center">Student Answer</th>
+                                    <th class="py-3 px-3 font-bold text-gray-700 text-center">Result</th>
+                                    <th class="py-3 px-3 font-bold text-gray-700 text-center">Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${tableRows}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="mt-6 text-center">
+                        <button onclick="saveToClassroom()" class="bg-purple-500 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded-lg mr-2">
+                            📚 Save to Google Classroom
+                        </button>
+                        <button onclick="downloadResults()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg mr-2">
+                            📥 Download Results
+                        </button>
+                        <button onclick="copyResults()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg">
+                            📋 Copy to Clipboard
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.remove('hidden');
+        }
+
+        // Download results as CSV
+        function downloadResults() {
+            const csvContent = generateCSV();
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${gameState.studentName}_math_results_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Save to Google Classroom
+        function saveToClassroom() {
+            const csvContent = generateCSV();
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            
+            // Create a temporary download link
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${gameState.studentName}_math_results_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            // Show instructions for Google Classroom
+            alert(`📚 File downloaded! To submit to Google Classroom:
+
+1. Go to your Google Classroom assignment
+2. Click "Add or create" → "File" 
+3. Select the downloaded file: ${gameState.studentName}_math_results_${new Date().toISOString().split('T')[0]}.csv
+4. Click "Turn in"
+
+Your math practice results are ready to submit! 🎉`);
+        }
+
+        // Copy results to clipboard
+        function copyResults() {
+            const csvContent = generateCSV();
+            navigator.clipboard.writeText(csvContent).then(() => {
+                alert('Results copied to clipboard! You can paste this into Excel or Google Sheets.');
+            }).catch(() => {
+                const textArea = document.createElement('textarea');
+                textArea.value = csvContent;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('Results copied to clipboard! You can paste this into Excel or Google Sheets.');
+            });
+        }
+
+        // Generate CSV content
+        function generateCSV() {
+            let csv = 'Student Name,Date,Level,Difficulty,Problem,Correct Answer,Student Answer,Result,Time Spent (seconds)\n';
+            
+            gameState.sessionData.forEach(attempt => {
+                const timeSpent = Math.round(attempt.timeSpent / 1000);
+                const result = attempt.isCorrect ? 'Correct' : 'Incorrect';
+                const date = new Date().toLocaleDateString();
+                
+                csv += `"${gameState.studentName}","${date}","Level ${gameState.currentLevel}","${gameState.difficulty}","${attempt.problem}","${attempt.correctAnswer}","${attempt.userAnswer}","${result}","${timeSpent}"\n`;
+            });
+            
+            return csv;
+        }
+
+        // Play again
+        function playAgain() {
+            resetGame();
+            document.getElementById('resultsScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            document.getElementById('difficultySelection').classList.remove('hidden');
+        }
+
+        // Change level
+        function changeLevel() {
+            resetGame();
+            document.getElementById('resultsScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            document.getElementById('levelSelection').classList.remove('hidden');
+        }
+
+        // Reset game state
+        function resetGame() {
+            gameState.score = 0;
+            gameState.streak = 0;
+            gameState.problemsSolved = 0;
+            gameState.correctAnswers = 0;
+            gameState.sessionData = [];
+            gameState.startTime = new Date();
+            
+            document.getElementById('levelSelection').classList.add('hidden');
+            document.getElementById('difficultySelection').classList.add('hidden');
+            document.getElementById('mathProblem').classList.add('hidden');
+            document.getElementById('feedback').classList.add('hidden');
+            
+            document.getElementById('levelSelection').classList.remove('hidden');
+            
+            updateDisplay();
+        }
+
+        // Allow Enter key to submit answers
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('answerInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkAnswer();
+                }
+            });
+            
+            document.getElementById('studentName').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    startGame();
+                }
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'971f7b0053d1d9b6',t:'MTc1NTY2NzYzNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
